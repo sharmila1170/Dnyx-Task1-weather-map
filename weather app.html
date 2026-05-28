@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+  content="width=device-width, initial-scale=1.0">
+
+  <title>Dnyx Weather App</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-sky-900 flex items-center justify-center p-5 overflow-hidden">
+
+  
+
+  <div class="absolute w-72 h-72 bg-pink-500 rounded-full blur-3xl opacity-20 top-0 left-0"></div>
+
+  <div class="absolute w-72 h-72 bg-red-500 rounded-full blur-3xl opacity-20 bottom-0 right-0"></div>
+
+  
+
+  <div class="relative w-full max-w-md backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl p-6 shadow-2xl text-white">
+
+    
+
+    <div class="text-center mb-6">
+
+      <h1 class="text-4xl font-bold mb-2">
+        ☁️ Dnyx Weather
+      </h1>
+
+      <p class="text-slate-300 text-sm">
+        Real Time Weather Forecast App
+      </p>
+
+    </div>
+
+    
+
+    <div class="flex gap-3 mb-6">
+
+      <input
+      type="text"
+      id="cityInput"
+      placeholder="Enter city name..."
+      class="flex-1 px-4 py-3 rounded-2xl bg-white/10 border border-white/20 outline-none text-white placeholder:text-slate-300"/>
+
+      <button
+      onclick="getWeather()"
+      class="bg-orange-500 hover:bg-blue-400 transition px-5 rounded-2xl">
+
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+      </button>
+
+    </div>
+
+    
+
+    <div id="weatherCard"
+    class="hidden">
+
+      <div class="text-center">
+
+        <h2 id="cityName"
+        class="text-3xl font-bold"></h2>
+
+        <img
+        id="weatherIcon"
+        class="w-28 mx-auto">
+
+        <h1 id="temperature"
+        class="text-6xl font-bold"></h1>
+
+        <p id="weatherType"
+        class="text-xl text-slate-300 mt-2"></p>
+
+      </div>
+
+      
+
+      <div class="grid grid-cols-2 gap-4 mt-6">
+
+        <div class="bg-blue-400/10 rounded-2xl p-4 text-center">
+
+          <i class="fa-solid fa-droplet text-orange-400 text-2xl"></i>
+
+          <p class="mt-2 text-slate-300">
+            Humidity
+          </p>
+
+          <h2 id="humidity"
+          class="text-2xl font-bold"></h2>
+
+        </div>
+
+        <div class="bg-orange-500/10 rounded-2xl p-4 text-center">
+
+          <i class="fa-solid fa-wind text-cyan-400 text-2xl"></i>
+
+          <p class="mt-2 text-slate-300">
+            Wind
+          </p>
+
+          <h2 id="wind"
+          class="text-2xl font-bold"></h2>
+
+        </div>
+
+      </div>
+
+      
+
+      <div class="mt-6 text-center">
+
+        <button
+        onclick="toggleTemp()"
+        class="bg-red-500 hover:bg-yellow-400 transition px-5 py-3 rounded-2xl">
+
+          Switch °C / °F
+
+        </button>
+
+      </div>
+
+      
+
+      <div class="mt-8">
+
+        <h2 class="text-2xl font-bold mb-4 text-center">
+          3 Day Forecast
+        </h2>
+
+        <div id="forecast"
+        class="grid grid-cols-3 gap-3"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<script>
+
+  const apiKey =
+  "62ffdc268db9134e23dee561d53a2435";
+
+  let currentTempC = 0;
+  let isCelsius = true;
+
+
+  async function getWeather(){
+
+    const city =
+    document.getElementById("cityInput").value;
+
+    if(city === ""){
+
+      alert("Please enter city name");
+
+      return;
+
+    }
+
+    
+
+    const weatherURL =
+
+    `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    
+
+    const forecastURL =
+
+    `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}}&units=metric`;
+
+    try{
+
+      const response =
+      await fetch(weatherURL);
+
+      const data =
+      await response.json();
+
+      if(data.cod != 200){
+
+        alert("City not found");
+
+        return;
+
+      }
+
+      document
+      .getElementById("weatherCard")
+      .classList.remove("hidden");
+
+      currentTempC = data.main.temp;
+
+      document
+      .getElementById("cityName")
+      .innerText = data.name;
+
+      document
+      .getElementById("temperature")
+      .innerText =
+      `${Math.round(currentTempC)}°C`;
+
+      document
+      .getElementById("weatherType")
+      .innerText =
+      data.weather[0].main;
+
+      document
+      .getElementById("humidity")
+      .innerText =
+      `${data.main.humidity}%`;
+
+      document
+      .getElementById("wind")
+      .innerText =
+      `${data.wind.speed} km/h`;
+
+      document
+      .getElementById("weatherIcon")
+      .src =
+
+      `https://openweathermap.org/img/wn/${data.weather[0].icon}@4x.png`;
+
+      
+
+      const forecastResponse =
+      await fetch(forecastURL);
+
+      const forecastData =
+      await forecastResponse.json();
+
+      const forecastContainer =
+      document.getElementById("forecast");
+
+      forecastContainer.innerHTML = "";
+
+      const dailyForecast =
+      forecastData.list.filter(item =>
+      item.dt_txt.includes("12:00:00"));
+
+      dailyForecast.slice(0,3)
+      .forEach(day => {
+
+        const date =
+        new Date(day.dt_txt);
+
+        const card =
+        document.createElement("div");
+
+        card.className =
+
+        "bg-white/10 rounded-2xl p-3 text-center";
+
+        card.innerHTML =
+
+        `
+          <h3 class="font-bold">
+            ${date.toLocaleDateString(
+              "en-US",
+              { weekday:"short" }
+            )}
+          </h3>
+
+          <img
+          src="https://openweathermap.org/img/wn/${day.weather[0].icon}@2x.png"
+          class="mx-auto w-16">
+
+          <p class="text-lg font-bold">
+            ${Math.round(day.main.temp)}°C
+          </p>
+
+          <p class="text-sm text-slate-300">
+            ${day.weather[0].main}
+          </p>
+        `;
+
+        forecastContainer
+        .appendChild(card);
+
+      });
+
+    }
+
+    catch(error){
+
+      alert("Something went wrong");
+
+    }
+
+  }
+
+
+  function toggleTemp(){
+
+    const temp =
+    document.getElementById("temperature");
+
+    if(isCelsius){
+
+      let fahrenheit =
+
+      (currentTempC * 9/5) + 32;
+
+      temp.innerText =
+
+      `${Math.round(fahrenheit)}°F`;
+
+      isCelsius = false;
+
+    }
+
+    else{
+
+      temp.innerText =
+
+      `${Math.round(currentTempC)}°C`;
+
+      isCelsius = true;
+
+    }
+
+  }
+
+</script>
+
+</body>
+</html>
